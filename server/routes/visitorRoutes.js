@@ -511,6 +511,36 @@ router.patch("/:id/escort", async (req, res) => {
 });
 
 // RESTORE: Show a hidden visitor on the Dashboard again
+// Request an escort for a visitor
+router.patch("/:id/escort-request", async (req, res) => {
+  try {
+    const visitor = await Visitor.findByIdAndUpdate(
+      req.params.id,
+      { status: "Escort Requested" },
+      { returnDocument: "after", runValidators: true },
+    );
+
+    if (!visitor) {
+      return res.status(404).json({
+        success: false,
+        message: "Visitor not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Escort requested successfully.",
+      visitor,
+    });
+  } catch (error) {
+    console.error("Request escort error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not request escort.",
+    });
+  }
+});
 router.patch("/:id/restore-to-dashboard", requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;

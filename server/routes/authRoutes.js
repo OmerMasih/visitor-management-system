@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Admin from "../models/Admin.js";
+import AuditLog from "../models/AuditLog.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -204,7 +205,20 @@ router.post("/create-admin", authMiddleware, async (req, res) => {
       password: hashedPassword,
       role: "employee",
     });
-
+    // Record employee creation in Audit Logs
+    try {
+      await AuditLog.create({
+        userId: req.user.id,
+        username: req.user.username,
+        role: req.user.role,
+        action: "EMPLOYEE_CREATED",
+        description: `Employee account created: ${newEmployee.username}.`,
+        targetId: newEmployee._id,
+        targetType: "Employee",
+      });
+    } catch (auditError) {
+      console.error("Audit log error:", auditError.message);
+    }
     return res.status(201).json({
       success: true,
       message: "Employee account created successfully.",
@@ -291,6 +305,22 @@ router.patch("/employees/:id/status", authMiddleware, async (req, res) => {
         message: "Employee account not found.",
       });
     }
+    // Record employee status change in Audit Logs
+    try {
+      await AuditLog.create({
+        userId: req.user.id,
+        username: req.user.username,
+        role: req.user.role,
+        action: isActive ? "EMPLOYEE_ACTIVATED" : "EMPLOYEE_DEACTIVATED",
+        description: `Employee account "${employee.username}" was ${
+          isActive ? "activated" : "deactivated"
+        }.`,
+        targetId: employee._id,
+        targetType: "Employee",
+      });
+    } catch (auditError) {
+      console.error("Audit log error:", auditError.message);
+    }
 
     return res.status(200).json({
       success: true,
@@ -349,7 +379,20 @@ router.patch(
 
       employee.password = await bcrypt.hash(newPassword, 12);
       await employee.save();
-
+      // Record employee password reset in Audit Logs
+      try {
+        await AuditLog.create({
+          userId: req.user.id,
+          username: req.user.username,
+          role: req.user.role,
+          action: "EMPLOYEE_PASSWORD_RESET",
+          description: `Password reset for employee "${employee.username}".`,
+          targetId: employee._id,
+          targetType: "Employee",
+        });
+      } catch (auditError) {
+        console.error("Audit log error:", auditError.message);
+      }
       return res.status(200).json({
         success: true,
         message: "Employee password reset successfully.",
@@ -409,6 +452,20 @@ router.delete("/employees/:id", authMiddleware, async (req, res) => {
     }
 
     await Admin.deleteOne({ _id: employee._id });
+    // Record employee deletion in Audit Logs
+    try {
+      await AuditLog.create({
+        userId: req.user.id,
+        username: req.user.username,
+        role: req.user.role,
+        action: "EMPLOYEE_DELETED",
+        description: `Deactivated employee account "${employee.username}" was deleted.`,
+        targetId: employee._id,
+        targetType: "Employee",
+      });
+    } catch (auditError) {
+      console.error("Audit log error:", auditError.message);
+    }
 
     return res.status(200).json({
       success: true,

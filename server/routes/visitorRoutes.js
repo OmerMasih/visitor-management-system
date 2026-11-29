@@ -6,6 +6,7 @@ import {
   authenticateUser,
   requireAdmin,
 } from "../middleware/authMiddleware.js";
+import AuditLog from "../models/AuditLog.js";
 const router = express.Router();
 
 // ==========================================
@@ -88,6 +89,21 @@ router.post("/", async (req, res) => {
       badgeNumber,
       status: "Registered",
     });
+
+    // Record visitor registration in Audit Logs
+    try {
+      await AuditLog.create({
+        userId: null,
+        username: "Public Visitor",
+        role: "system",
+        action: "VISITOR_REGISTERED",
+        description: "A new visitor registration was completed.",
+        targetId: visitor._id,
+        targetType: "Visitor",
+      });
+    } catch (auditError) {
+      console.error("Audit log error:", auditError.message);
+    }
 
     return res.status(201).json({
       success: true,
@@ -316,6 +332,7 @@ router.patch("/:id/status", async (req, res) => {
 // ==========================================
 // PATCH: Check out a visitor
 // ==========================================
+
 router.patch("/:id/checkout", async (req, res) => {
   try {
     const { id } = req.params;
@@ -357,6 +374,21 @@ router.patch("/:id/checkout", async (req, res) => {
       },
     );
 
+    // Record visitor checkout in Audit Logs
+    try {
+      await AuditLog.create({
+        userId: req.user.id,
+        username: req.user.username,
+        role: req.user.role,
+        action: "VISITOR_CHECKED_OUT",
+        description: `Visitor with badge ${updatedVisitor.badgeNumber} checked out.`,
+        targetId: updatedVisitor._id,
+        targetType: "Visitor",
+      });
+    } catch (auditError) {
+      console.error("Audit log error:", auditError.message);
+    }
+
     return res.status(200).json({
       success: true,
       message: "Visitor checked out successfully.",
@@ -375,11 +407,24 @@ router.patch("/:id/checkout", async (req, res) => {
 // ==========================================
 // PATCH: Request an escort
 // ==========================================
-router.patch("/:id/escort-request", async (req, res) => {
+
+router.patch("/:id/escort", async (req, res) => {
   try {
+    const { escortName } = req.body;
+
+    if (!escortName || !escortName.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Escort employee name is required.",
+      });
+    }
+
     const visitor = await Visitor.findByIdAndUpdate(
       req.params.id,
-      { status: "Escort Requested" },
+      {
+        escortName: escortName.trim(),
+        status: "Escort Accepted",
+      },
       { returnDocument: "after", runValidators: true },
     );
 
@@ -390,17 +435,32 @@ router.patch("/:id/escort-request", async (req, res) => {
       });
     }
 
+    // Record escort assignment in Audit Logs
+    try {
+      await AuditLog.create({
+        userId: req.user.id,
+        username: req.user.username,
+        role: req.user.role,
+        action: "ESCORT_ASSIGNED",
+        description: `Escort assigned to visitor badge ${visitor.badgeNumber}.`,
+        targetId: visitor._id,
+        targetType: "Visitor",
+      });
+    } catch (auditError) {
+      console.error("Audit log error:", auditError.message);
+    }
+
     return res.status(200).json({
       success: true,
-      message: "Escort requested successfully.",
+      message: "Escort assigned successfully.",
       visitor,
     });
   } catch (error) {
-    console.error("Escort request error:", error);
+    console.error("Assign escort error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Could not request escort.",
+      message: "Could not assign escort.",
     });
   }
 });

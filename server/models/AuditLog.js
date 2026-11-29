@@ -5,7 +5,7 @@ const auditLogSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Admin",
-      required: true,
+      default: null,
     },
     username: {
       type: String,
@@ -13,7 +13,7 @@ const auditLogSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "employee"],
+      enum: ["admin", "employee", "system"],
       required: true,
     },
     action: {

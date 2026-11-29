@@ -70,6 +70,10 @@ function DashboardSidebar() {
               <span>👥</span>
               Employee Management
             </NavLink>
+            <NavLink to="/admin/audit-logs" className="sidebar-link">
+              <span>📋</span>
+              Audit Logs
+            </NavLink>
             <NavLink to="/admin/settings" className="sidebar-link">
               <span>⚙</span>
               Admin Settings

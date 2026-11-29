@@ -9,6 +9,7 @@ import AdminLogin from "./pages/AdminLogin";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminSettings from "./pages/AdminSettings";
 import EmployeeManagement from "./pages/EmployeeManagement";
+import AuditLogs from "./pages/AuditLogs";
 
 function App() {
   return (
@@ -58,7 +59,15 @@ function App() {
             </ProtectedRoute>
           }
         />
-
+        {/* Audit Logs: ADMIN ONLY */}
+        <Route
+          path="/admin/audit-logs"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AuditLogs />
+            </ProtectedRoute>
+          }
+        />
         {/* Visitor History */}
         <Route
           path="/admin/history"

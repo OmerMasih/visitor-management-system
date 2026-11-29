@@ -61,6 +61,8 @@ function EmployeeManagement() {
   }, []);
 
   // Activate or deactivate employee
+
+  // Activate or deactivate employee
   const handleStatusChange = async (employee) => {
     const currentlyActive = employee.isActive !== false;
 
@@ -103,6 +105,7 @@ function EmployeeManagement() {
     }
   };
 
+  // Reset employee password
   // Reset employee password
   const handlePasswordReset = async (employee) => {
     const newPassword = window.prompt(

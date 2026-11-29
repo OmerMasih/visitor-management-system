@@ -63,7 +63,7 @@ function AdminSettings() {
     try {
       setPasswordLoading(true);
 
-      const response = await fetch(`${API_URL}/api/auth/create-admin`, {
+      const response = await fetch(`${API_URL}/api/auth/change-password`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

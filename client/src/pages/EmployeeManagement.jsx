@@ -12,6 +12,7 @@ function EmployeeManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   const getToken = () => sessionStorage.getItem("adminToken");
 
@@ -125,11 +126,19 @@ function EmployeeManagement() {
       setError("");
       setMessage("");
 
-      const response = await fetch(`${API_URL}/api/auth/employees`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `${API_URL}/api/auth/employees/${employee._id}/reset-password`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`,
+          },
+          body: JSON.stringify({
+            newPassword,
+          }),
         },
-      });
+      );
 
       const data = await response.json();
 
@@ -140,6 +149,49 @@ function EmployeeManagement() {
       setMessage(data.message);
     } catch (err) {
       setError(err.message);
+    }
+  };
+
+  // Delete deactivated employee
+  const handleDeleteEmployee = async (employee) => {
+    if (employee.isActive !== false) {
+      setError("Deactivate this employee before deleting the account.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `WARNING: Permanently delete the employee account "${employee.username}"?\n\nThis action cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setError("");
+      setMessage("");
+      setDeletingId(employee._id);
+
+      const response = await fetch(
+        `${API_URL}/api/auth/employees/${employee._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to delete employee.");
+      }
+
+      setMessage(data.message);
+      await fetchEmployees();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -218,6 +270,7 @@ function EmployeeManagement() {
                       <tr key={employee._id}>
                         <td>{employee.username}</td>
                         <td>Employee</td>
+
                         <td>
                           <span
                             className={
@@ -229,9 +282,11 @@ function EmployeeManagement() {
                             {active ? "Active" : "Deactivated"}
                           </span>
                         </td>
+
                         <td>
                           {new Date(employee.createdAt).toLocaleDateString()}
                         </td>
+
                         <td>
                           <div className="employee-actions">
                             <button
@@ -247,6 +302,18 @@ function EmployeeManagement() {
                             >
                               Reset Password
                             </button>
+
+                            {!active && (
+                              <button
+                                className="employee-delete-button"
+                                onClick={() => handleDeleteEmployee(employee)}
+                                disabled={deletingId === employee._id}
+                              >
+                                {deletingId === employee._id
+                                  ? "Deleting..."
+                                  : "Delete"}
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

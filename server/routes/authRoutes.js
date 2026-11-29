@@ -365,4 +365,62 @@ router.patch(
   },
 );
 
+// ==========================================
+// DELETE DEACTIVATED EMPLOYEE
+// ADMIN ONLY
+// ==========================================
+router.delete("/employees/:id", authMiddleware, async (req, res) => {
+  try {
+    // Only administrators can delete employees
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Only administrators can delete employee accounts.",
+      });
+    }
+
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid employee ID.",
+      });
+    }
+
+    const employee = await Admin.findOne({
+      _id: id,
+      role: "employee",
+    });
+
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee account not found.",
+      });
+    }
+
+    // Active employees cannot be deleted
+    if (employee.isActive !== false) {
+      return res.status(400).json({
+        success: false,
+        message: "Deactivate this employee before deleting the account.",
+      });
+    }
+
+    await Admin.deleteOne({ _id: employee._id });
+
+    return res.status(200).json({
+      success: true,
+      message: "Employee account deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete employee error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete employee account.",
+    });
+  }
+});
 export default router;

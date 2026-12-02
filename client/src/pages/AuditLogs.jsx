@@ -8,6 +8,7 @@ function AuditLogs() {
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchAuditLogs = async () => {
     try {
@@ -52,6 +53,54 @@ function AuditLogs() {
   useEffect(() => {
     fetchAuditLogs();
   }, []);
+
+  const handleDelete = async (log) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete this audit log?\n\nUser: ${log.username}\nAction: ${log.action}\n\nThis action cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(log._id);
+      setError("");
+
+      const token = sessionStorage.getItem("adminToken");
+
+      if (!token) {
+        window.location.assign("/admin/login");
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/api/audit-logs/${log._id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        sessionStorage.removeItem("adminToken");
+        sessionStorage.removeItem("adminUser");
+        window.location.assign("/admin/login");
+        return;
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to delete audit log.");
+      }
+
+      // Refresh the list to include the deletion record
+      await fetchAuditLogs();
+    } catch (err) {
+      console.error("Delete audit log error:", err);
+      setError(err.message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const formatDate = (date) => {
     if (!date) return "—";
@@ -116,17 +165,18 @@ function AuditLogs() {
                   <th>Role</th>
                   <th>Action</th>
                   <th>Description</th>
+                  <th>Manage</th>
                 </tr>
               </thead>
 
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="5">Loading audit logs...</td>
+                    <td colSpan="6">Loading audit logs...</td>
                   </tr>
                 ) : filteredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan="5">No audit logs found.</td>
+                    <td colSpan="6">No audit logs found.</td>
                   </tr>
                 ) : (
                   filteredLogs.map((log) => (
@@ -136,6 +186,15 @@ function AuditLogs() {
                       <td>{log.role}</td>
                       <td>{log.action}</td>
                       <td>{log.description}</td>
+                      <td>
+                        <button
+                          className="delete-audit-button"
+                          onClick={() => handleDelete(log)}
+                          disabled={deletingId === log._id}
+                        >
+                          {deletingId === log._id ? "Deleting..." : "Delete"}
+                        </button>
+                      </td>
                     </tr>
                   ))
                 )}

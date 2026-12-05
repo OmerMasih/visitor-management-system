@@ -52,18 +52,21 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     await deletedLog.deleteOne();
 
     // Record who deleted the audit log
-    try {
-      await AuditLog.create({
-        userId: req.user.id,
-        username: req.user.username,
-        role: req.user.role,
-        action: "AUDIT_LOG_DELETED",
-        description: `Deleted an audit log for ${deletedLog.username}. Original action: ${deletedLog.action}.`,
-        targetId: deletedLog._id,
-        targetType: "AuditLog",
-      });
-    } catch (auditError) {
-      console.error("Log deletion audit error:", auditError);
+    // Record deletion, except when deleting another deletion record
+    if (deletedLog.action !== "AUDIT_LOG_DELETED") {
+      try {
+        await AuditLog.create({
+          userId: req.user.id,
+          username: req.user.username,
+          role: req.user.role,
+          action: "AUDIT_LOG_DELETED",
+          description: `Deleted an audit log for ${deletedLog.username}. Original action: ${deletedLog.action}.`,
+          targetId: deletedLog._id,
+          targetType: "AuditLog",
+        });
+      } catch (auditError) {
+        console.error("Log deletion audit error:", auditError);
+      }
     }
 
     return res.status(200).json({

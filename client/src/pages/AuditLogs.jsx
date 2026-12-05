@@ -23,6 +23,7 @@ function AuditLogs() {
       }
 
       const response = await fetch(`${API_URL}/api/audit-logs`, {
+        cache: "no-store",
         headers: {
           Authorization: `Bearer ${token}`,
         },

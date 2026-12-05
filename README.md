@@ -16,27 +16,30 @@ visitor activity through administrative pages.
 - **GitHub Repository:** [OmerMasih/visitor-management-system](https://github.com/OmerMasih/visitor-management-system)
 </p>
 
-````
 
----
 
-## Contents
 
-- [Project overview](#project-overview)
-- [Main features](#main-features)
-- [User roles](#user-roles)
-- [Application workflow](#application-workflow)
-- [Technology stack](#technology-stack)
-- [Project structure](#project-structure)
-- [Using the live application](#using-the-live-application)
-- [Run locally](#run-locally)
-- [Environment variables](#environment-variables)
-- [API overview](#api-overview)
-- [Deployment](#deployment)
-- [Security recommendations](#security-recommendations)
-- [Troubleshooting](#troubleshooting)
-- [Build for production](#build-for-production)
-- [Project status and license](#project-status-and-license)
+## Table of Contents
+
+[Project Overview](#project-overview) | [Key Features](#key-features) | [System Architecture](#system-architecture)
+
+[User Roles](#user-roles) | [Application Workflow](#application-workflow) | [Technology Stack](#technology-stack)
+
+[Project Structure](#project-structure) | [Getting Started](#getting-started) | [API Documentation](#api-documentation)
+
+[Database Design](#database-design) | [Deployment](#deployment) | [Security](#security)
+
+[Testing](#testing) | [Troubleshooting](#troubleshooting) | [License](#license)## Table of Contents
+
+[Project Overview](#project-overview) | [Key Features](#key-features) | [System Architecture](#system-architecture)
+
+[User Roles](#user-roles) | [Application Workflow](#application-workflow) | [Technology Stack](#technology-stack)
+
+[Project Structure](#project-structure) | [Getting Started](#getting-started) | [API Documentation](#api-documentation)
+
+[Database Design](#database-design) | [Deployment](#deployment) | [Security](#security)
+
+[Testing](#testing) | [Troubleshooting](#troubleshooting) | [License](#license)
 
 ## Project overview
 
